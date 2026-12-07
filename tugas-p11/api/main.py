@@ -68,6 +68,22 @@ def tambah_matkul(matkul: MatkulIn):
     DATA.append(baru)
     return baru
 
+# B3-4: Perbarui nama dan sks mata kuliah berdasarkan kode
+# Bila kode pada body berbeda dengan kode di path, tolak dengan 400 agar tidak terjadi ketidaksinkronan identitas resource
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def perbarui_matkul(kode: str, matkul: MatkulIn):
+    if matkul.kode != kode:
+        raise HTTPException(
+            status_code=400,
+            detail="Kode pada body harus sama dengan kode di path",
+        )
+    for m in DATA:
+        if m["kode"] == kode:
+            m["nama"] = matkul.nama
+            m["sks"] = matkul.sks
+            return m
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 # TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
