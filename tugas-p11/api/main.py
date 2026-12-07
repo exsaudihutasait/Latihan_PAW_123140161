@@ -24,6 +24,11 @@ DATA: list[dict] = [
 def beranda():
     return {"pesan": "API KRS berjalan"}
 
+# B2-4: Endpoint sapaan menggunakan path parameter nama
+@app.get("/halo/{nama}")
+def sapa(nama: str):
+    return {"pesan": f"Halo, {nama}!"}
+
 # B2-1: Daftar mata kuliah dengan filter opsional sks dan batas bawaan 5 + A = 6
 @app.get("/matkul")
 def daftar_matkul(sks: int | None = None, batas: int = 6):
