@@ -24,10 +24,13 @@ DATA: list[dict] = [
 def beranda():
     return {"pesan": "API KRS berjalan"}
 
-# Endpoint sementara untuk uji CORS pada B1-4
+# B2-1: Daftar mata kuliah dengan filter opsional sks dan batas bawaan 5 + A = 6
 @app.get("/matkul")
-def daftar_matkul():
-    return DATA
+def daftar_matkul(sks: int | None = None, batas: int = 6):
+    hasil = DATA
+    if sks is not None:
+        hasil = [m for m in hasil if m["sks"] == sks]
+    return hasil[:batas]
 
 # TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
