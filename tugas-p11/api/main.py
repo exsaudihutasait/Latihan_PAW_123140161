@@ -20,6 +20,19 @@ DATA: list[dict] = [
     {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
 ]
 
+# B3-1: Model input dan output mata kuliah dengan validasi Pydantic
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(BaseModel):
+    kode: str
+    nama: str
+    sks: int
+
+
 @app.get("/")
 def beranda():
     return {"pesan": "API KRS berjalan"}
@@ -30,7 +43,7 @@ def sapa(nama: str):
     return {"pesan": f"Halo, {nama}!"}
 
 # B2-1: Daftar mata kuliah dengan filter opsional sks dan batas bawaan 5 + A = 6
-@app.get("/matkul")
+@app.get("/matkul", response_model=list[MatkulOut])
 def daftar_matkul(sks: int | None = None, batas: int = 6):
     hasil = DATA
     if sks is not None:
@@ -38,7 +51,7 @@ def daftar_matkul(sks: int | None = None, batas: int = 6):
     return hasil[:batas]
 
 # B2-2: Detail satu mata kuliah berdasarkan kode, balas 404 bila tidak ada
-@app.get("/matkul/{kode}")
+@app.get("/matkul/{kode}", response_model=MatkulOut)
 def detail_matkul(kode: str):
     for m in DATA:
         if m["kode"] == kode:
