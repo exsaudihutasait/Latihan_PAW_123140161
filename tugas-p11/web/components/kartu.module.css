@@ -1,0 +1,31 @@
+/* Gaya kartu mata kuliah sesuai panduan P7 */
+.kartu {
+  border: 1px solid var(--utama);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.kartu:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.kode {
+  font-size: 0.85rem;
+  color: var(--utama);
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.nama {
+  font-size: 1.05rem;
+  margin: 0 0 4px 0;
+}
+
+.sks {
+  font-size: 0.9rem;
+  color: #555;
+  margin: 0;
+}
