@@ -84,6 +84,15 @@ def perbarui_matkul(kode: str, matkul: MatkulIn):
             return m
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
+# B4-1: Hapus mata kuliah berdasarkan kode (204 No Content), balas 404 bila tidak ditemukan
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus_matkul(kode: str):
+    for i, m in enumerate(DATA):
+        if m["kode"] == kode:
+            DATA.pop(i)
+            return
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 # TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
