@@ -1,3 +1,4 @@
+# Praktikum P11 - Kerangka Kerja FastAPI (NIM: 123140161, A=1, B=6)
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
