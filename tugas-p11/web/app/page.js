@@ -15,7 +15,11 @@ export default function Beranda() {
   const [nama, setNama] = useState("");
   const [sks, setSks] = useState("3");
   const [sedangKirim, setSedangKirim] = useState(false);
-  const [pesanForm, setPesanForm] = useState("");
+
+  // State umpan balik 201, 409 (detail string), dan 422 (detail array per kolom)
+  const [pesanSukses, setPesanSukses] = useState("");
+  const [pesanGalat, setPesanGalat] = useState("");
+  const [galatKolom, setGalatKolom] = useState({});
 
   async function ambilMatkul() {
     try {
@@ -41,7 +45,9 @@ export default function Beranda() {
   async function handleTambah(e) {
     e.preventDefault();
     setSedangKirim(true);
-    setPesanForm("");
+    setPesanSukses("");
+    setPesanGalat("");
+    setGalatKolom({});
 
     try {
       const res = await fetch(`${API_URL}/matkul`, {
@@ -50,22 +56,51 @@ export default function Beranda() {
         body: JSON.stringify({
           kode: kode.trim(),
           nama: nama.trim(),
-          sks: Number(sks),
+          sks: sks === "" ? "" : Number(sks),
         }),
       });
 
-      if (!res.ok) {
-        setPesanForm(`Gagal menambah mata kuliah (status ${res.status})`);
+      if (res.status === 201) {
+        setKode("");
+        setNama("");
+        setSks("3");
+        setPesanSukses("Mata kuliah berhasil ditambahkan.");
+        await ambilMatkul();
         return;
       }
 
-      setKode("");
-      setNama("");
-      setSks("3");
-      setPesanForm("Mata kuliah berhasil ditambahkan.");
-      await ambilMatkul();
+      const data = await res.json();
+
+      // Pada 422, detail berupa array berisi loc dan msg untuk tiap kolom
+      if (res.status === 422 && Array.isArray(data.detail)) {
+        const petaGalat = {};
+        for (const item of data.detail) {
+          const namaKolom = item.loc?.[item.loc.length - 1];
+          if (namaKolom) {
+            petaGalat[namaKolom] = item.msg;
+          }
+        }
+        setGalatKolom(petaGalat);
+        return;
+      }
+
+      // Pada 409, detail berupa string (misalnya "Kode mata kuliah sudah ada")
+      if (res.status === 409) {
+        setPesanGalat(
+          typeof data.detail === "string"
+            ? data.detail
+            : "Kode mata kuliah sudah terdaftar."
+        );
+        return;
+      }
+
+      setPesanGalat(
+        typeof data.detail === "string"
+          ? data.detail
+          : `Gagal menambah mata kuliah (status ${res.status})`
+      );
     } catch (err) {
-      setPesanForm(err.message || "Gagal mengirim data ke API");
+      setPesanGalat(err.message || "Gagal mengirim data ke API");
     } finally {
       setSedangKirim(false);
     }
@@ -97,6 +132,11 @@ export default function Beranda() {
               placeholder="IF25-23001"
               style={{ width: "100%", padding: 8, marginTop: 4 }}
             />
+            {galatKolom.kode && (
+              <p role="alert" style={{ margin: "4px 0 0", fontSize: "0.875rem" }}>
+                {galatKolom.kode}
+              </p>
+            )}
           </div>
 
           <div style={{ marginBottom: 12 }}>
@@ -111,6 +151,11 @@ export default function Beranda() {
               placeholder="Pemrograman Web Lanjut"
               style={{ width: "100%", padding: 8, marginTop: 4 }}
             />
+            {galatKolom.nama && (
+              <p role="alert" style={{ margin: "4px 0 0", fontSize: "0.875rem" }}>
+                {galatKolom.nama}
+              </p>
+            )}
           </div>
 
           <div style={{ marginBottom: 12 }}>
@@ -124,6 +169,11 @@ export default function Beranda() {
               onChange={(e) => setSks(e.target.value)}
               style={{ width: "100%", padding: 8, marginTop: 4 }}
             />
+            {galatKolom.sks && (
+              <p role="alert" style={{ margin: "4px 0 0", fontSize: "0.875rem" }}>
+                {galatKolom.sks}
+              </p>
+            )}
           </div>
 
           <button type="submit" disabled={sedangKirim}>
@@ -131,7 +181,16 @@ export default function Beranda() {
           </button>
         </form>
 
-        {pesanForm && <p style={{ marginTop: 12 }}>{pesanForm}</p>}
+        {pesanSukses && (
+          <p style={{ marginTop: 12, color: "#14532d", fontWeight: 600 }}>
+            {pesanSukses}
+          </p>
+        )}
+        {pesanGalat && (
+          <p role="alert" style={{ marginTop: 12, fontWeight: 600 }}>
+            {pesanGalat}
+          </p>
+        )}
       </section>
 
       {memuat && <p>Memuat daftar mata kuliah...</p>}
